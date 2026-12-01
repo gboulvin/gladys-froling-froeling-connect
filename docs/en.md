@@ -1,6 +1,6 @@
 # Fröling (froeling-connect)
 
-Chaudières bois / granulés Fröling
+Monitor your Fröling wood and pellet boilers from the Fröling Connect cloud.
 
 ## Installation
 
@@ -10,11 +10,30 @@ Chaudières bois / granulés Fröling
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Open the **Configuration** tab and enter the username and password of your Fröling Connect account (the one of the Fröling Connect app or of connect-web.froeling.com). Optionally change the refresh interval (300 s by default, one minute minimum). Save, then click **Test the connection**: the integration tells how many boilers it found.
+
+The integration reaches the Fröling **cloud** only (no local connection) and never writes to your boiler: it only reads data. Your password stays in Gladys and is only sent to Fröling.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+In **Integrations**, run a scan: each boiler of the account is offered as a device. Its sensors are created from what the Fröling portal reports (temperatures, operating hours, power, operating state...) and refreshed at the chosen interval. Values with an unit the integration does not know are ignored. Add the devices to your dashboards and use them in your scenes.
+
+## Scenes and dashboards
+
+**Triggers**
+
+- **Boiler status changed**: the status reported by Fröling changed (filter by boiler). Variables: name, new and previous status.
+- **Boiler notification**: Fröling sent a new alarm, error, warning or information (filter by boiler and type). Variables: boiler name, type, subject, notification number.
+
+Notifications already present when the integration starts do not fire anything.
+
+**Action**
+
+- **Refresh the boiler data**: reads the cloud now. Outputs: number of boilers found, unread notifications.
+
+**Widget**
+
+- **Boiler status**: live temperatures, status of each boiler, unread notifications, and a **Refresh now** button.
 
 ## Help
 

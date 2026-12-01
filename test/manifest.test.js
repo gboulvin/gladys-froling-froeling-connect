@@ -7,10 +7,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
-import { SCENE_ACTIONS } from '../src/scenes.js';
-import { WIDGETS } from '../src/widgets.js';
+import { createSceneActions } from '../src/scenes.js';
+import { createWidgets } from '../src/widgets.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
+import { BOILER_NOTIFICATION_TRIGGER, BOILER_STATUS_CHANGED_TRIGGER } from '../src/service.js';
+
+// The handlers only read the service when called: a stub is enough here.
+const SCENE_ACTIONS = createSceneActions({});
+const WIDGETS = createWidgets({});
+const SCENE_TRIGGER_KEYS = [BOILER_STATUS_CHANGED_TRIGGER, BOILER_NOTIFICATION_TRIGGER];
+const LANGUAGES = ['en', 'fr', 'de', 'es'];
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
@@ -30,7 +36,7 @@ const allFields = [
 ];
 
 // Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+const REGISTRY_LEVEL_ACTIONS = ['test_connection'];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -58,10 +64,7 @@ function isAtLeast(version, required) {
 }
 
 test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
+  const handled = new Set([...REGISTRY_LEVEL_ACTIONS]);
   for (const action of manifest.actions ?? []) {
     assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
   }
@@ -191,6 +194,34 @@ test('the catalog description holds 10 to 100 characters per language', () => {
       `description.${lang} has ${text.length} characters (10 to 100 allowed)`,
     );
   }
+});
+
+// Every multilingual text of the manifest: any object with an `en` key.
+function collectTexts(node, path, found) {
+  if (Array.isArray(node)) {
+    node.forEach((item, i) => collectTexts(item, `${path}[${i}]`, found));
+  } else if (node && typeof node === 'object') {
+    if (typeof node.en === 'string') {
+      found.push([path, node]);
+    } else {
+      for (const [key, value] of Object.entries(node)) collectTexts(value, `${path}.${key}`, found);
+    }
+  }
+  return found;
+}
+
+test('every multilingual text of the manifest exists in en, fr, de and es', () => {
+  const texts = collectTexts(manifest, 'manifest', []);
+  assert.ok(texts.length > 20);
+  for (const [path, text] of texts) {
+    for (const lang of LANGUAGES) {
+      assert.ok(text[lang]?.length > 0, `${path} is missing "${lang}"`);
+    }
+  }
+});
+
+test('the integration reaches the Fröling cloud only', () => {
+  assert.deepEqual(manifest.transports, ['cloud']);
 });
 
 test('field placeholders are multi-language objects', () => {

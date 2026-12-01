@@ -1,12 +1,12 @@
 # Fröling (froeling-connect)
 
-Chaudières bois / granulés Fröling
+Monitor your Fröling wood and pellet boilers from the Fröling Connect cloud: temperatures, operating state and notifications, with scene triggers, a scene action and a dashboard widget.
 
 _Intégration Fröling (froeling-connect) pour Gladys Assistant._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/gboulvin/gladys-froling-froeling-connect/issues).
+> Status: in development. Cloud only, read-only. Follow the progress in the [issues](https://github.com/gboulvin/gladys-froling-froeling-connect/issues).
 
 ## Install
 

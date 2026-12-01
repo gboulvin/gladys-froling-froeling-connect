@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Fröling (froeling-connect) integration, created from the Gladys JavaScript template.
+- First version of the Fröling (froeling-connect) integration: every boiler of a Fröling Connect account becomes a Gladys device (cloud only, read-only), with sensors discovered from the portal (temperatures, hours, power, operating state).
+- Scene triggers `boiler_status_changed` and `boiler_notification`, scene action `refresh_data`, dashboard widget `boiler_status`, and a "Test the connection" button.
+- Manifest texts and documentation in English, French, German and Spanish; a cover image.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version, 0.16.1 (no bump needed).
+
+### Removed
+
+- The demo devices, the Open-Meteo weather example and their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/gboulvin/gladys-froling-froeling-connect/commits/main

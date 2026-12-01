@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a1111"/>
+      <stop offset="1" stop-color="#3b0808"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- boiler body -->
+  <rect x="270" y="70" width="260" height="260" rx="28" fill="#e5e7eb"/>
+  <rect x="270" y="70" width="260" height="56" rx="28" fill="#c81e1e"/>
+  <rect x="270" y="98" width="260" height="28" fill="#c81e1e"/>
+  <circle cx="318" cy="98" r="11" fill="#fff"/>
+  <rect x="345" y="92" width="120" height="12" rx="6" fill="#fff" opacity="0.85"/>
+  <!-- door with flame -->
+  <rect x="310" y="158" width="180" height="140" rx="16" fill="#1f2937"/>
+  <path d="M400 188 C 438 222 446 252 424 276 C 416 284 384 284 376 276 C 354 252 362 226 384 212 C 384 230 392 236 400 236 C 396 220 394 204 400 188 Z" fill="url(#fire)"/>
+  <path d="M400 240 C 416 254 418 266 408 274 C 400 280 388 278 384 270 C 382 260 390 252 400 240 Z" fill="#dc2626"/>
+  <!-- cloud -->
+  <g fill="#fff" opacity="0.92">
+    <circle cx="590" cy="120" r="26"/><circle cx="624" cy="106" r="34"/><circle cx="662" cy="124" r="26"/>
+    <rect x="590" y="122" width="72" height="28" rx="14"/>
+  </g>
+  <path d="M530 200 C 580 200 606 176 620 156" fill="none" stroke="#fde68a" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <!-- title -->
+  <text x="400" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="68" font-weight="700" fill="#fff">Fröling</text>
+  <text x="400" y="462" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#fde68a">froeling-connect</text>
+  <text x="400" y="505" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#fecaca">Gladys Assistant</text>
+</svg>

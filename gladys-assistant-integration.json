@@ -3,79 +3,93 @@
   "type": "device",
   "name": "Fröling (froeling-connect)",
   "description": {
-    "en": "Chaudières bois / granulés Fröling",
-    "fr": "Intégration Fröling (froeling-connect) pour Gladys Assistant.",
-    "de": "Fröling (froeling-connect)-Integration für Gladys Assistant.",
-    "es": "Integración de Fröling (froeling-connect) para Gladys Assistant."
+    "en": "Monitor your Fröling wood and pellet boilers from the Fröling Connect cloud",
+    "fr": "Suivez vos chaudières bois et granulés Fröling via le cloud Fröling Connect",
+    "de": "Überwachen Sie Ihre Fröling-Holz- und Pelletkessel über die Fröling-Connect-Cloud",
+    "es": "Supervise tus calderas de leña y pellets Fröling desde la nube Fröling Connect"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-froling-froeling-connect:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-froling-froeling-connect/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Fröling Connect account",
+        "fr": "Compte Fröling Connect",
+        "de": "Fröling-Connect-Konto",
+        "es": "Cuenta Fröling Connect"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the account you use in the Fröling Connect app or on connect-web.froeling.com. Every boiler of the account is added as a device. The integration only reads data.",
+        "fr": "Connectez-vous avec le compte de l'application Fröling Connect ou de connect-web.froeling.com. Chaque chaudière du compte devient un appareil. L'intégration ne fait que lire les données.",
+        "de": "Melden Sie sich mit dem Konto der Fröling-Connect-App oder von connect-web.froeling.com an. Jeder Kessel des Kontos wird als Gerät hinzugefügt. Die Integration liest nur Daten.",
+        "es": "Inicie sesión con la cuenta de la aplicación Fröling Connect o de connect-web.froeling.com. Cada caldera de la cuenta se añade como dispositivo. La integración solo lee datos."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://connect-web.froeling.com/",
+          "label": {
+            "en": "Fröling Connect portal",
+            "fr": "Portail Fröling Connect",
+            "de": "Fröling-Connect-Portal",
+            "es": "Portal Fröling Connect"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Username",
+        "fr": "Identifiant",
+        "de": "Benutzername",
+        "es": "Usuario"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Your Fröling Connect username (usually your e-mail address).",
+        "fr": "Votre identifiant Fröling Connect (en général votre adresse e-mail).",
+        "de": "Ihr Fröling-Connect-Benutzername (meist Ihre E-Mail-Adresse).",
+        "es": "Su usuario de Fröling Connect (normalmente su correo electrónico)."
+      },
+      "placeholder": {
+        "en": "name@example.com",
+        "fr": "nom@exemple.fr",
+        "de": "name@beispiel.de",
+        "es": "nombre@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the Fröling cloud is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du cloud Fröling, en secondes (une minute minimum).",
+        "de": "Wie oft die Fröling-Cloud gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Con qué frecuencia se lee la nube de Fröling, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,95 +99,253 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "boiler_status_changed",
+      "label": {
+        "en": "Boiler status changed",
+        "fr": "État de la chaudière modifié",
+        "de": "Kesselstatus geändert",
+        "es": "Estado de la caldera modificado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The status reported by Fröling for a boiler changed (for example to a fault).",
+        "fr": "L'état signalé par Fröling pour une chaudière a changé (par exemple en défaut).",
+        "de": "Der von Fröling gemeldete Status eines Kessels hat sich geändert (z. B. Störung).",
+        "es": "El estado indicado por Fröling para una caldera ha cambiado (p. ej. una avería)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Boiler",
+            "fr": "Chaudière",
+            "de": "Kessel",
+            "es": "Caldera"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Boiler name",
+            "fr": "Nom de la chaudière",
+            "de": "Kesselname",
+            "es": "Nombre de la caldera"
+          }
         },
         {
-          "key": "target",
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "previous_status",
+          "type": "string",
+          "label": {
+            "en": "Previous status",
+            "fr": "État précédent",
+            "de": "Vorheriger Status",
+            "es": "Estado anterior"
+          }
+        }
+      ]
+    },
+    {
+      "key": "boiler_notification",
+      "label": {
+        "en": "Boiler notification",
+        "fr": "Notification de la chaudière",
+        "de": "Kesselmeldung",
+        "es": "Aviso de la caldera"
+      },
+      "description": {
+        "en": "Fröling sent a new notification: an alarm, error, warning or information.",
+        "fr": "Fröling a envoyé une nouvelle notification : alarme, erreur, avertissement ou information.",
+        "de": "Fröling hat eine neue Meldung gesendet: Alarm, Fehler, Warnung oder Information.",
+        "es": "Fröling ha enviado un nuevo aviso: alarma, error, advertencia o información."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Boiler",
+            "fr": "Chaudière",
+            "de": "Kessel",
+            "es": "Caldera"
+          }
+        },
+        {
+          "key": "type",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Type",
+            "fr": "Type",
+            "de": "Typ",
+            "es": "Tipo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "ERROR",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            },
+            {
+              "value": "WARNING",
+              "label": {
+                "en": "Warning",
+                "fr": "Avertissement",
+                "de": "Warnung",
+                "es": "Advertencia"
+              }
+            },
+            {
+              "value": "ALARM",
+              "label": {
+                "en": "Alarm",
+                "fr": "Alarme",
+                "de": "Alarm",
+                "es": "Alarma"
+              }
+            },
+            {
+              "value": "INFO",
+              "label": {
+                "en": "Information",
+                "fr": "Information",
+                "de": "Information",
+                "es": "Información"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Boiler name",
+            "fr": "Nom de la chaudière",
+            "de": "Kesselname",
+            "es": "Nombre de la caldera"
+          }
+        },
+        {
+          "key": "type",
+          "type": "string",
+          "label": {
+            "en": "Type",
+            "fr": "Type",
+            "de": "Typ",
+            "es": "Tipo"
+          }
+        },
+        {
+          "key": "subject",
+          "type": "string",
+          "label": {
+            "en": "Subject",
+            "fr": "Objet",
+            "de": "Betreff",
+            "es": "Asunto"
+          }
+        },
+        {
+          "key": "notification_id",
+          "type": "number",
+          "label": {
+            "en": "Notification number",
+            "fr": "Numéro de la notification",
+            "de": "Meldungsnummer",
+            "es": "Número del aviso"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_data",
+      "label": {
+        "en": "Refresh the boiler data",
+        "fr": "Actualiser les données des chaudières",
+        "de": "Kesseldaten aktualisieren",
+        "es": "Actualizar los datos de las calderas"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the Fröling cloud now instead of waiting for the next refresh.",
+        "fr": "Lit le cloud Fröling tout de suite sans attendre le prochain rafraîchissement.",
+        "de": "Liest die Fröling-Cloud sofort, ohne die nächste Aktualisierung abzuwarten.",
+        "es": "Lee la nube de Fröling ahora sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 60,
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "devices",
+          "type": "number",
+          "label": {
+            "en": "Boilers found",
+            "fr": "Chaudières trouvées",
+            "de": "Gefundene Kessel",
+            "es": "Calderas encontradas"
+          }
+        },
+        {
+          "key": "unread_notifications",
+          "type": "number",
+          "label": {
+            "en": "Unread notifications",
+            "fr": "Notifications non lues",
+            "de": "Ungelesene Meldungen",
+            "es": "Avisos sin leer"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "boiler_status",
+      "label": {
+        "en": "Boiler status",
+        "fr": "État de la chaudière",
+        "de": "Kesselstatus",
+        "es": "Estado de la caldera"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Live temperatures, status and unread notifications of your Fröling boilers.",
+        "fr": "Températures en direct, état et notifications non lues de vos chaudières Fröling.",
+        "de": "Live-Temperaturen, Status und ungelesene Meldungen Ihrer Fröling-Kessel.",
+        "es": "Temperaturas en directo, estado y avisos sin leer de sus calderas Fröling."
+      },
+      "icon": "thermometer",
+      "action_timeout_seconds": 60
     }
   ]
 }
