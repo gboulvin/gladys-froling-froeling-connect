@@ -2,76 +2,82 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
 import { normalizeConfig } from '../src/config.js';
+import { createService } from '../src/service.js';
+import { BOILER_STATUS_WIDGET, createWidgets, refreshWidgets } from '../src/widgets.js';
+import { FroelingError } from '../src/froeling.js';
+import { createFakeCloud } from './helpers.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const config = normalizeConfig({ username: 'me@example.com', password: 'pw' });
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+function setup() {
+  const gladys = createFakeGladys();
+  const cloud = createFakeCloud();
+  const service = createService(gladys, { createClient: cloud.createClient });
+  const widgets = createWidgets(service);
+  const get = () =>
+    widgets[BOILER_STATUS_WIDGET].get(gladys, {
+      settings: {},
+      language: 'en',
+      units: 'metric',
+      config,
+    });
+  return { gladys, cloud, service, widgets, get };
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
-
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
+test('the boiler_status content is valid and rendered exactly as sent', async () => {
+  const { get } = setup();
+  assert.deepEqual(validateWidgetContent(await get()), []);
 });
 
 test('the live tiles reference features the integration publishes', async () => {
+  const { service, get } = setup();
+  const content = await get();
   const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+    service.getDevices().flatMap((device) => device.features.map((f) => f.external_id)),
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
+  const tiles = content.components.filter((c) => c.device_feature);
+  assert.equal(tiles.length, 2, 'the two temperature sensors');
+  for (const tile of tiles) {
     assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
   }
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
+test('unread notifications turn the row to a warning', async () => {
+  const { cloud, get } = setup();
+  cloud.notifications = [{ id: 1, unread: true }];
+  const content = await get();
+  const rows = content.components.filter((c) => c.type === 'status').flatMap((c) => c.items);
+  assert.ok(rows.some((row) => row.color === 'warning' && row.value === 1));
 });
 
-test('an unknown widget action fails, so the user sees the error', async () => {
+test('an unreachable cloud shows a valid explanation instead of failing', async () => {
+  const { cloud, get } = setup();
+  cloud.fail = new FroelingError('down', 'network');
+  const content = await get();
+  assert.deepEqual(validateWidgetContent(content), []);
+  assert.equal(content.components[0].type, 'text');
+});
+
+test('the refresh button is handled and an unknown action is refused', async () => {
+  const { gladys, cloud, widgets, get } = setup();
+  const content = await get();
+  const { action } = content.components.find((c) => c.type === 'button');
+  const toast = await widgets[BOILER_STATUS_WIDGET].action(gladys, {
+    actionKey: action.key,
+    params: {},
+    settings: {},
+    config,
+  });
+  assert.ok(toast.en.length <= 200);
+  assert.equal(cloud.calls, 2, 'the tap forced a new read');
   await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
+    widgets[BOILER_STATUS_WIDGET].action(gladys, { actionKey: 'nope', params: {}, config }),
   );
 });
 
 test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+  const { gladys, widgets } = setup();
+  refreshWidgets(gladys, widgets);
+  assert.deepEqual(gladys.fake.widgetRefreshes, [BOILER_STATUS_WIDGET]);
 });
